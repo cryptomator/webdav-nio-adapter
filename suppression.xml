@@ -3,50 +3,11 @@
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
 	<suppress>
 		<notes><![CDATA[
-		Suppress all for this javax.servlet api package:
-		There are lots of false positives, simply because its version number is way beyond the remaining
-		org.eclipse.jetty jar files. Note, that our actual Jetty version is different.
-
-		As long as we don't suppress anything in org.eclipse.jetty:jetty-server or :jetty-servlet,
-		vulnerabilities will still trigger if we actually use an outdated Jetty version.
-		]]></notes>
-		<gav>org.eclipse.jetty.toolchain:jetty-servlet-api:4.0.6</gav>
-		<cpe regex="true">.*</cpe>
-	</suppress>
-	<suppress>
-		<notes><![CDATA[
 			Incorrectly matched CPE, see https://github.com/jeremylong/DependencyCheck/issues/4177git
 		]]></notes>
 		<gav regex="true">org\.cryptomator:.*</gav>
 		<cpe>cpe:/a:cryptomator:cryptomator</cpe>
 		<cve>CVE-2022-25366</cve>
-	</suppress>
-	<suppress>
-		<notes><![CDATA[
-  		Suppress false positive, because com.google.common.io.Files.getTempDir() is not used
-		]]></notes>
-		<packageUrl regex="true">^pkg:maven/com\.google\.guava/guava@.*$</packageUrl>
-		<vulnerabilityName>CVE-2020-8908</vulnerabilityName>
-		<cve>CVE-2020-8908</cve>
-	</suppress>
-	<suppress>
-   		<notes><![CDATA[
-		Jetty 10 is EOL, so its vulnerabilities will never be fixed upstream. Suppress the NVD findings, which are
-		matched via the CPE identifiers of the jars (vendor is reported as eclipse, jetty and mortbay_jetty alike).
-
-		Scoped to the 10.x line on purpose: as soon as we move to Jetty 11/12, this rule stops applying and
-		vulnerabilities are reported again.
-		]]></notes>
-		<packageUrl regex="true">^pkg:maven/org\.eclipse\.jetty(\.[^/]+)?/[^@]+@10\..*$</packageUrl>
-		<cpe regex="true">.*</cpe>
-	</suppress>
-	<suppress>
-   		<notes><![CDATA[
-		Same as above, but for findings that are not matched via a CPE: OSS Index reports vulnerabilities against
-		the package URL directly, so they survive any <cpe> suppression and have to be matched by name.
-		]]></notes>
-		<packageUrl regex="true">^pkg:maven/org\.eclipse\.jetty(\.[^/]+)?/[^@]+@10\..*$</packageUrl>
-		<vulnerabilityName regex="true">.*</vulnerabilityName>
 	</suppress>
 
 </suppressions>

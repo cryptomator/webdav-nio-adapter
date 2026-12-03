@@ -8,11 +8,11 @@
  *******************************************************************************/
 package org.cryptomator.frontend.webdav;
 
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.http.UriCompliance;
 import org.eclipse.jetty.server.*;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
 import org.eclipse.jetty.util.thread.ExecutorThreadPool;
 
 import java.net.InetSocketAddress;
@@ -71,8 +71,7 @@ class WebDavServerFactory {
 
 	private static ServerConnector createServerConnector(Server server, InetSocketAddress bindAddr) {
 		HttpConfiguration config = new HttpConfiguration();
-		config.setUriCompliance(UriCompliance.from("0,AMBIGUOUS_PATH_SEPARATOR,AMBIGUOUS_PATH_ENCODING"));
-		ServerConnector connector = new ServerConnector(server, new HttpConnectionFactory(config));
+		config.setUriCompliance(UriCompliance.from("0,AMBIGUOUS_PATH_SEPARATOR,AMBIGUOUS_PATH_ENCODING"));		ServerConnector connector = new ServerConnector(server, new HttpConnectionFactory(config));
 		connector.setHost(bindAddr.getHostString());
 		connector.setPort(bindAddr.getPort());
 		server.setConnectors(new Connector[]{connector});
@@ -86,7 +85,7 @@ class WebDavServerFactory {
 	}
 
 	private static ServletContextHandler createDefaultServletContext(DefaultServlet servlet) {
-		final ServletContextHandler servletContext = new ServletContextHandler(null, ROOT_PATH, ServletContextHandler.NO_SESSIONS);
+		final ServletContextHandler servletContext = new ServletContextHandler(ROOT_PATH, ServletContextHandler.NO_SESSIONS);
 		final ServletHolder servletHolder = new ServletHolder(ROOT_PATH, servlet);
 		servletContext.addServlet(servletHolder, ROOT_PATH);
 		return servletContext;

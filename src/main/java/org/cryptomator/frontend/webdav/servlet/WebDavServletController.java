@@ -2,9 +2,9 @@ package org.cryptomator.frontend.webdav.servlet;
 
 import org.cryptomator.frontend.webdav.ContextPathRegistry;
 import org.cryptomator.frontend.webdav.ServerLifecycleException;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.servlet.ServletContextHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

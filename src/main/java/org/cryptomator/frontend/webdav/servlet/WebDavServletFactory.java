@@ -10,13 +10,13 @@ package org.cryptomator.frontend.webdav.servlet;
 
 import org.cryptomator.frontend.webdav.ContextPathRegistry;
 import org.cryptomator.webdav.core.filters.*;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
 
-import javax.servlet.DispatcherType;
-import javax.servlet.Servlet;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.Servlet;
 import java.nio.file.Path;
 import java.util.EnumSet;
 
@@ -28,7 +28,7 @@ public class WebDavServletFactory {
 
 	public static ServletContextHandler createServletContext(Path rootPath, String contextPath) {
 		final Servlet servlet = new FixedPathNioWebDavServlet(rootPath);
-		final ServletContextHandler servletContext = new ServletContextHandler(null, contextPath, ServletContextHandler.SESSIONS);
+		final ServletContextHandler servletContext = new ServletContextHandler(contextPath, ServletContextHandler.SESSIONS);
 		final ServletHolder servletHolder = new ServletHolder(contextPath, servlet);
 		servletContext.addServlet(servletHolder, WILDCARD);
 		servletContext.addFilter(LoggingFilter.class, WILDCARD, EnumSet.of(DispatcherType.REQUEST));

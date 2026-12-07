@@ -9,6 +9,10 @@ Changes to prior versions can be found on the [Github release page](https://gith
 
 ## Unreleased
 
+### Security
+* Windows, macOS: External tools used for (un)mounting are started from the system directory instead of making a lookup
+* Linux: Prefer `gio` call from `/usr/bin` and only look up in `PATH` if it is does not exist 
+
 ### Changed
 * Migrated to Jetty 12 and Jakarta Servlet 6
 * Updated dependencies

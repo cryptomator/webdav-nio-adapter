@@ -71,7 +71,8 @@ class WebDavServerFactory {
 
 	private static ServerConnector createServerConnector(Server server, InetSocketAddress bindAddr) {
 		HttpConfiguration config = new HttpConfiguration();
-		config.setUriCompliance(UriCompliance.from("0,AMBIGUOUS_PATH_SEPARATOR,AMBIGUOUS_PATH_ENCODING"));		ServerConnector connector = new ServerConnector(server, new HttpConnectionFactory(config));
+		config.setUriCompliance(UriCompliance.from("0,AMBIGUOUS_PATH_SEPARATOR,AMBIGUOUS_PATH_ENCODING"));
+		ServerConnector connector = new ServerConnector(server, new HttpConnectionFactory(config));
 		connector.setHost(bindAddr.getHostString());
 		connector.setPort(bindAddr.getPort());
 		server.setConnectors(new Connector[]{connector});

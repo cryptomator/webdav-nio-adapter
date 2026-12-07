@@ -20,7 +20,7 @@
 
 		<!-- dependencies -->
 		<integrations-api.version>1.9.1</integrations-api.version>
-		<webdavservlet.version>2.0.0-SNAPSHOT</webdavservlet.version>
+		<webdavservlet.version>2.0.0</webdavservlet.version>
 		<jetty.version>12.1.15</jetty.version>
 		<slf4j.version>2.0.20</slf4j.version>
 

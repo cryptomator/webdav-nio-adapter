@@ -68,7 +68,7 @@ public class WindowsMounter implements MountService {
 
 	@Override
 	public boolean isSupported() {
-		return NET_EXE != null && Files.isExecutable(NET_EXE) && Files.isExecutable(REG_EXE);
+		return NET_EXE != null && Files.isExecutable(NET_EXE); // reg.exe is optional, proxy tuning fails silently without it
 	}
 
 	@Override

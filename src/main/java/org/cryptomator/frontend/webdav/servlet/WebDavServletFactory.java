@@ -29,6 +29,8 @@ public class WebDavServletFactory {
 	public static ServletContextHandler createServletContext(Path rootPath, String contextPath) {
 		final Servlet servlet = new FixedPathNioWebDavServlet(rootPath);
 		final ServletContextHandler servletContext = new ServletContextHandler(contextPath, ServletContextHandler.SESSIONS);
+		// serve the context path without trailing slash directly: mount URIs have none, and macOS fails to mount when it gets Jetty 12's 301 redirect (Jetty 10 sent 302)
+		servletContext.setAllowNullPathInContext(true);
 		final ServletHolder servletHolder = new ServletHolder(contextPath, servlet);
 		servletContext.addServlet(servletHolder, WILDCARD);
 		servletContext.addFilter(LoggingFilter.class, WILDCARD, EnumSet.of(DispatcherType.REQUEST));

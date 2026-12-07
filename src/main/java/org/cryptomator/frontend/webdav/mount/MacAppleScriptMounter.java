@@ -85,7 +85,7 @@ public class MacAppleScriptMounter implements MountService {
 		protected Mount mount(WebDavServerHandle serverHandle, WebDavServletController servlet, URI uri) throws MountFailedException {
 			try {
 				// store credentials:
-				ProcessBuilder storeCredentials = new ProcessBuilder("security", "add-internet-password", //
+				ProcessBuilder storeCredentials = new ProcessBuilder("/usr/bin/security", "add-internet-password", //
 						"-a", "anonymous", //
 						"-s", "localhost", //
 						"-P", String.valueOf(uri.getPort()), //
@@ -105,9 +105,9 @@ public class MacAppleScriptMounter implements MountService {
 				ProcessUtil.assertExitValue(mountProcess, 0);
 
 				// verify mounted:
-				ProcessBuilder verifyMount = new ProcessBuilder("/bin/sh", "-c", "mount | grep \"" + uri.toASCIIString() + "\"");
+				ProcessBuilder verifyMount = new ProcessBuilder("/sbin/mount");
 				Process verifyProcess = verifyMount.start();
-				@SuppressWarnings("resource") String stdout = verifyProcess.inputReader(StandardCharsets.UTF_8).lines().collect(Collectors.joining("\n"));
+				@SuppressWarnings("resource") String stdout = verifyProcess.inputReader(StandardCharsets.UTF_8).lines().filter(line -> line.contains(uri.toASCIIString())).collect(Collectors.joining("\n"));
 				ProcessUtil.waitFor(verifyProcess, 10, TimeUnit.SECONDS);
 				ProcessUtil.assertExitValue(mountProcess, 0);
 
@@ -135,8 +135,8 @@ public class MacAppleScriptMounter implements MountService {
 		private MountImpl(WebDavServerHandle serverHandle, WebDavServletController servlet, Path mountPath) {
 			super(serverHandle, servlet);
 			this.mountPath = mountPath;
-			this.unmountCommand = new ProcessBuilder("sh", "-c", "diskutil umount \"" + mountPath + "\"");
-			this.forcedUnmountCommand = new ProcessBuilder("sh", "-c", "diskutil umount force \"" + mountPath + "\"");
+			this.unmountCommand = new ProcessBuilder("/usr/sbin/diskutil", "umount", mountPath.toString());
+			this.forcedUnmountCommand = new ProcessBuilder("/usr/sbin/diskutil", "umount", "force", mountPath.toString());
 		}
 
 		@Override

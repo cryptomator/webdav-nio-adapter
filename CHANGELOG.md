@@ -9,7 +9,9 @@ Changes to prior versions can be found on the [Github release page](https://gith
 
 ## Unreleased
 
-No changes yet.
+### Security
+* Windows, macOS: External tools used for (un)mounting are started from the system directory instead of making a lookup
+* Linux: Prefer `gio` call from `/usr/bin` and only look up in `PATH` if it is does not exist 
 
 
 ## [3.0.3] - 2026-09-29

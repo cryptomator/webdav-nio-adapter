@@ -13,6 +13,13 @@ Changes to prior versions can be found on the [Github release page](https://gith
 * Windows, macOS: External tools used for (un)mounting are started from the system directory instead of making a lookup
 * Linux: Prefer `gio` call from `/usr/bin` and only look up in `PATH` if it is does not exist 
 
+### Changed
+* Migrated to Jetty 12 and Jakarta Servlet 6
+* Updated dependencies
+    * `org.cryptomator:webdav-nio-adapter-servlet` from 1.2.13 to 2.0.0
+    * `org.eclipse.jetty:jetty-server` from 10.0.26 to 12.1.15
+    * `org.eclipse.jetty:jetty-servlet` 10.0.26 replaced by `org.eclipse.jetty.ee10:jetty-ee10-servlet` 12.1.15
+
 
 ## [3.0.3] - 2026-09-29
 

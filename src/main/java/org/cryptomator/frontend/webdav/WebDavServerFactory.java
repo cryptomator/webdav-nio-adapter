@@ -8,14 +8,17 @@
  *******************************************************************************/
 package org.cryptomator.frontend.webdav;
 
+import org.cryptomator.integrations.common.OperatingSystem;
+import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.http.UriCompliance;
+import org.eclipse.jetty.http.UriCompliance.Violation;
 import org.eclipse.jetty.server.*;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.servlet.ServletHolder;
 import org.eclipse.jetty.util.thread.ExecutorThreadPool;
 
 import java.net.InetSocketAddress;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -71,12 +74,22 @@ class WebDavServerFactory {
 
 	private static ServerConnector createServerConnector(Server server, InetSocketAddress bindAddr) {
 		HttpConfiguration config = new HttpConfiguration();
-		config.setUriCompliance(UriCompliance.from("0,AMBIGUOUS_PATH_SEPARATOR,AMBIGUOUS_PATH_ENCODING"));
+		config.setUriCompliance(createUriCompliance());
 		ServerConnector connector = new ServerConnector(server, new HttpConnectionFactory(config));
 		connector.setHost(bindAddr.getHostString());
 		connector.setPort(bindAddr.getPort());
 		server.setConnectors(new Connector[]{connector});
 		return connector;
+	}
+
+	private static UriCompliance createUriCompliance() {
+		var allowed = EnumSet.of(Violation.AMBIGUOUS_PATH_SEPARATOR, Violation.AMBIGUOUS_PATH_ENCODING);
+		// backslashes and control characters are legal in file names on Linux and macOS
+		// on Windows, a backslash is a path separator and would allow escaping the served directory
+		if (OperatingSystem.Value.current() != OperatingSystem.Value.WINDOWS) {
+			allowed.add(Violation.SUSPICIOUS_PATH_CHARACTERS);
+		}
+		return UriCompliance.from(allowed);
 	}
 
 	private static ContextHandlerCollection createContextHandlerCollection(ServletContextHandler catchAllServletHandler) {
@@ -86,7 +99,7 @@ class WebDavServerFactory {
 	}
 
 	private static ServletContextHandler createDefaultServletContext(DefaultServlet servlet) {
-		final ServletContextHandler servletContext = new ServletContextHandler(null, ROOT_PATH, ServletContextHandler.NO_SESSIONS);
+		final ServletContextHandler servletContext = new ServletContextHandler(ROOT_PATH, ServletContextHandler.NO_SESSIONS);
 		final ServletHolder servletHolder = new ServletHolder(ROOT_PATH, servlet);
 		servletContext.addServlet(servletHolder, ROOT_PATH);
 		return servletContext;

@@ -54,7 +54,8 @@ public class WindowsMounter implements MountService {
 			return null;
 		}
 		try {
-			return Path.of(systemRoot, "System32");
+			Path systemDir = Path.of(systemRoot, "System32");
+			return systemDir.isAbsolute() ? systemDir : null; // a relative path would resolve against the working directory
 		} catch (InvalidPathException e) {
 			return null;
 		}

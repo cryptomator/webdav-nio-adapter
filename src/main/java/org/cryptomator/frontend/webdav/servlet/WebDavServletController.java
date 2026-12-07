@@ -5,6 +5,7 @@ import org.cryptomator.frontend.webdav.ServerLifecycleException;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
+import org.eclipse.jetty.util.Callback;
 import org.eclipse.jetty.util.FutureCallback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,9 +45,20 @@ public class WebDavServletController {
 			deployed.get();
 			contextHandler.start();
 			LOG.info("WebDavServlet started: " + contextPath);
+		} catch (InterruptedException e) {
+			undeployWithoutWaiting();
+			Thread.currentThread().interrupt();
+			throw new ServerLifecycleException("Servlet start was interrupted", e);
 		} catch (Exception e) {
 			throw new ServerLifecycleException("Servlet couldn't be started", e);
 		}
+	}
+
+	// Cleanup after an interrupt. Deploys and undeploys run one at a time in submission order, so this undeploy runs after a deployment that may
+	// still be pending, without having to wait for either. If the interrupted call already submitted an undeploy, this second one does nothing.
+	private void undeployWithoutWaiting() {
+		contextHandlerCollection.undeployHandler(contextHandler, Callback.from(() -> {}, e -> LOG.warn("Failed to undeploy servlet {}", contextPath, e)));
+		contextPathRegistry.remove(contextPath);
 	}
 
 	/**
@@ -62,6 +74,10 @@ public class WebDavServletController {
 			undeployed.get();
 			contextPathRegistry.remove(contextPath);
 			LOG.info("WebDavServlet stopped: " + contextPath);
+		} catch (InterruptedException e) {
+			undeployWithoutWaiting();
+			Thread.currentThread().interrupt();
+			throw new ServerLifecycleException("Servlet stop was interrupted", e);
 		} catch (Exception e) {
 			throw new ServerLifecycleException("Servlet couldn't be stopped", e);
 		}

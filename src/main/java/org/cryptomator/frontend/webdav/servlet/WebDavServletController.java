@@ -5,6 +5,7 @@ import org.cryptomator.frontend.webdav.ServerLifecycleException;
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
+import org.eclipse.jetty.util.FutureCallback;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,8 +38,10 @@ public class WebDavServletController {
 	public void start() throws ServerLifecycleException {
 		try {
 			contextPathRegistry.add(contextPath);
-			contextHandlerCollection.addHandler(contextHandler);
-			contextHandlerCollection.mapContexts();
+			// deployHandler is serialized with other deploys/undeploys on the same server, unlike addHandler
+			var deployed = new FutureCallback();
+			contextHandlerCollection.deployHandler(contextHandler, deployed);
+			deployed.get();
 			contextHandler.start();
 			LOG.info("WebDavServlet started: " + contextPath);
 		} catch (Exception e) {
@@ -54,8 +57,9 @@ public class WebDavServletController {
 	public void stop() throws ServerLifecycleException {
 		try {
 			contextHandler.stop();
-			contextHandlerCollection.removeHandler(contextHandler);
-			contextHandlerCollection.mapContexts();
+			var undeployed = new FutureCallback();
+			contextHandlerCollection.undeployHandler(contextHandler, undeployed);
+			undeployed.get();
 			contextPathRegistry.remove(contextPath);
 			LOG.info("WebDavServlet stopped: " + contextPath);
 		} catch (Exception e) {

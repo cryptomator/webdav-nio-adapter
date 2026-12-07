@@ -109,7 +109,7 @@ public class MacAppleScriptMounter implements MountService {
 				Process verifyProcess = verifyMount.start();
 				@SuppressWarnings("resource") String stdout = verifyProcess.inputReader(StandardCharsets.UTF_8).lines().filter(line -> line.contains(uri.toASCIIString())).collect(Collectors.joining("\n"));
 				ProcessUtil.waitFor(verifyProcess, 10, TimeUnit.SECONDS);
-				ProcessUtil.assertExitValue(mountProcess, 0);
+				ProcessUtil.assertExitValue(verifyProcess, 0);
 
 				// determine mount point:
 				Matcher mountPointMatcher = MOUNT_PATTERN.matcher(stdout);

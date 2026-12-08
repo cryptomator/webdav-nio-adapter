@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The changelog starts with version 2.0.9.
 Changes to prior versions can be found on the [Github release page](https://github.com/cryptomator/webdav-nio-adapter/releases).
 
-## Unreleased
+## [4.0.0](https://github.com/cryptomator/webdav-nio-adapter/releases/tag/4.0.0) - 2026-12-08
 
 ### Security
 * Windows, macOS: External tools used for (un)mounting are started from the system directory instead of making a lookup ([#166](https://github.com/cryptomator/webdav-nio-adapter/pull/166))

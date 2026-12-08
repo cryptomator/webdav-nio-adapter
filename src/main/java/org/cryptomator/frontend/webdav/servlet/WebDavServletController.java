@@ -50,12 +50,13 @@ public class WebDavServletController {
 			Thread.currentThread().interrupt();
 			throw new ServerLifecycleException("Servlet start was interrupted", e);
 		} catch (Exception e) {
+			undeployWithoutWaiting();
 			throw new ServerLifecycleException("Servlet couldn't be started", e);
 		}
 	}
 
-	// Cleanup after an interrupt. Deploys and undeploys run one at a time in submission order, so this undeploy runs after a deployment that may
-	// still be pending, without having to wait for either. If the interrupted call already submitted an undeploy, this second one does nothing.
+	// Cleanup after an interrupt or a failed start. Deploys and undeploys run one at a time in submission order, so this undeploy runs after a deployment that may
+	// still be pending, without having to wait for either. If the aborted call already submitted an undeploy, this second one does nothing.
 	private void undeployWithoutWaiting() {
 		contextHandlerCollection.undeployHandler(contextHandler, Callback.from(() -> {}, e -> LOG.warn("Failed to undeploy servlet {}", contextPath, e)));
 		contextPathRegistry.remove(contextPath);

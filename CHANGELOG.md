@@ -10,22 +10,27 @@ Changes to prior versions can be found on the [Github release page](https://gith
 ## Unreleased
 
 ### Security
-* Windows, macOS: External tools used for (un)mounting are started from the system directory instead of making a lookup
-* Linux: Prefer `gio` call from `/usr/bin` and only look up in `PATH` if it is does not exist 
+* Windows, macOS: External tools used for (un)mounting are started from the system directory instead of making a lookup ([#166](https://github.com/cryptomator/webdav-nio-adapter/pull/166))
+* Linux: Prefer `gio` call from `/usr/bin` and only look up in `PATH` if it does not exist ([#166](https://github.com/cryptomator/webdav-nio-adapter/pull/166))
 
 ### Changed
-* Migrated to Jetty 12 and Jakarta Servlet 6
+* Migrated to Jetty 12 and Jakarta Servlet 6 ([#165](https://github.com/cryptomator/webdav-nio-adapter/pull/165))
+* Starting a WebDAV servlet fails if another servlet on the same server already uses its context path ([#168](https://github.com/cryptomator/webdav-nio-adapter/pull/168))
 * Updated dependencies
     * `org.cryptomator:webdav-nio-adapter-servlet` from 1.2.13 to 2.0.0
-    * `org.eclipse.jetty:jetty-server` from 10.0.26 to 12.1.15
-    * `org.eclipse.jetty:jetty-servlet` 10.0.26 replaced by `org.eclipse.jetty.ee10:jetty-ee10-servlet` 12.1.15
+    * `org.cryptomator:integrations-api` from 1.9.1 to 1.10.1
+    * `org.eclipse.jetty:jetty-server` from 10.0.26 to 12.1.16
+    * `org.eclipse.jetty:jetty-servlet` 10.0.26 replaced by `org.eclipse.jetty.ee10:jetty-ee10-servlet` 12.1.16
+
+### Fixed
+* Fixed WebDAV servlet staying active when mounting fails while other mounts keep the server running ([#168](https://github.com/cryptomator/webdav-nio-adapter/pull/168))
 
 
 ## [3.0.3] - 2026-09-29
 
 ### Fixed
 * Fixed drive letter detection in Windows mounter on non-English systems ([#150](https://github.com/cryptomator/webdav-nio-adapter/issues/150))
-* Fixed tuning Windows proxy settings uses wrong hostname and port ([#155](https://github.com/cryptomator/wevdav-nio-adapter/pull/155))
+* Fixed tuning Windows proxy settings uses wrong hostname and port ([#155](https://github.com/cryptomator/webdav-nio-adapter/pull/155))
 
 ### Changed
 * Updated dependencies ([#154](https://github.com/cryptomator/webdav-nio-adapter/pull/154))

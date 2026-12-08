@@ -73,11 +73,12 @@ public abstract class AbstractMountBuilder implements MountBuilder {
 		}
 
 		boolean success = false;
+		WebDavServletController servlet = null;
 		try {
-			WebDavServletController servlet;
 			try {
-				servlet = serverHandle.server().createWebDavServlet(vfsRoot, normalizedContextPath());
-				servlet.start();
+				var newServlet = serverHandle.server().createWebDavServlet(vfsRoot, normalizedContextPath());
+				newServlet.start();
+				servlet = newServlet;
 			} catch (ServerLifecycleException e) {
 				throw new MountFailedException("Failed to create WebDAV servlet", e);
 			}
@@ -90,6 +91,14 @@ public abstract class AbstractMountBuilder implements MountBuilder {
 			return mount;
 		} finally {
 			if (!success) {
+				// the server keeps running if other mounts use it, so the servlet must be removed separately
+				if (servlet != null) {
+					try {
+						servlet.stop();
+					} catch (ServerLifecycleException e) {
+						LOG.warn("Failed to stop WebDAV servlet", e);
+					}
+				}
 				try {
 					serverHandle.close();
 				} catch (IOException e) {

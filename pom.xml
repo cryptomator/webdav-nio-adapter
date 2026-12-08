@@ -17,6 +17,8 @@
 	<properties>
 		<project.build.jdk>26</project.build.jdk>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.build.outputTimestamp>2026-12-08T00:00:00Z</project.build.outputTimestamp>
+		<updateBuildOutputTimestampPolicy>never</updateBuildOutputTimestampPolicy>
 
 		<!-- dependencies -->
 		<integrations-api.version>1.9.1</integrations-api.version>
@@ -288,4 +290,18 @@
 			</build>
 		</profile>
 	</profiles>
+
+	<repositories>
+		<repository>
+			<name>Central Portal Snapshots</name>
+			<id>central-portal-snapshots</id>
+			<url>https://central.sonatype.com/repository/maven-snapshots/</url>
+			<releases>
+				<enabled>false</enabled>
+			</releases>
+			<snapshots>
+				<enabled>true</enabled>
+			</snapshots>
+		</repository>
+	</repositories>
 </project>

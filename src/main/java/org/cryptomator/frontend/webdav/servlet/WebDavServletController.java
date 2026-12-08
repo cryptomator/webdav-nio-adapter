@@ -34,11 +34,14 @@ public class WebDavServletController {
 	/**
 	 * Convenience function to start this servlet.
 	 * 
-	 * @throws ServerLifecycleException If the servlet could not be started for any unexpected reason.
+	 * @throws ServerLifecycleException If another servlet already uses the context path, or if the servlet could not be started for any unexpected reason.
 	 */
 	public void start() throws ServerLifecycleException {
+		// outside the try block, so that the failure cleanup doesn't remove the other servlet's registration
+		if (!contextPathRegistry.add(contextPath)) {
+			throw new ServerLifecycleException("Context path already in use: " + contextPath);
+		}
 		try {
-			contextPathRegistry.add(contextPath);
 			// deployHandler is serialized with other deploys/undeploys on the same server, unlike addHandler
 			var deployed = new FutureCallback();
 			contextHandlerCollection.deployHandler(contextHandler, deployed);

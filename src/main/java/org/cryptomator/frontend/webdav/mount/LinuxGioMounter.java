@@ -27,6 +27,7 @@ public class LinuxGioMounter implements MountService {
 	private static final Logger LOG = LoggerFactory.getLogger(LinuxGioMounter.class);
 	private static final String WEBDAV_URI_SCHEME = "dav";
 	private static final Path USER_HOME = Paths.get(System.getProperty("user.home"));
+	private static final String GIO = Files.exists(Path.of("/usr/bin/gio")) ? "/usr/bin/gio" : "gio"; // prefer system location over PATH lookup
 	private final Path gvfsMountDir;
 
 	public LinuxGioMounter() {
@@ -50,18 +51,7 @@ public class LinuxGioMounter implements MountService {
 			return false;	//see https://github.com/cryptomator/cryptomator/issues/1381
 		}
 
-		if (!Files.isDirectory(gvfsMountDir)) {
-			return false;
-		}
-
-		// check if gio is installed:
-		try {
-			ProcessBuilder checkDependenciesCmd = new ProcessBuilder("test", " `command -v gio`");
-			ProcessUtil.assertExitValue(ProcessUtil.startAndWaitFor(checkDependenciesCmd, 500, TimeUnit.MILLISECONDS), 0);
-			return true;
-		} catch (IOException | TimeoutException e) {
-			return false;
-		}
+		return Files.isDirectory(gvfsMountDir);
 	}
 
 	@Override
@@ -91,7 +81,7 @@ public class LinuxGioMounter implements MountService {
 				URI schemeCorrectedUri = new URI(WEBDAV_URI_SCHEME, uri.getSchemeSpecificPart(), null);
 
 				// mount:
-				ProcessBuilder mountCmd = new ProcessBuilder("sh", "-c", "gio mount \"" + schemeCorrectedUri.toASCIIString() + "\"");
+				ProcessBuilder mountCmd = new ProcessBuilder(GIO, "mount", schemeCorrectedUri.toASCIIString());
 				Process mountProcess = mountCmd.start();
 				ProcessUtil.waitFor(mountProcess, 30, TimeUnit.SECONDS);
 				ProcessUtil.assertExitValue(mountProcess, 0);
@@ -128,7 +118,7 @@ public class LinuxGioMounter implements MountService {
 		public MountImpl(WebDavServerHandle serverHandle, WebDavServletController servlet, Path mountPoint, URI uri) {
 			super(serverHandle, servlet);
 			this.mountPoint = mountPoint;
-			this.unmountCommand = new ProcessBuilder("sh", "-c", "gio mount -u \"" + uri.toASCIIString() + "\"");
+			this.unmountCommand = new ProcessBuilder(GIO, "mount", "-u", uri.toASCIIString());
 		}
 
 		@Override

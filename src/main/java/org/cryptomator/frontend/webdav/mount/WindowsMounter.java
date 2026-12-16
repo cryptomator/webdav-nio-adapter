@@ -16,6 +16,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -37,6 +38,29 @@ public class WindowsMounter implements MountService {
 	private static final String SYSTEM_CHOSEN_MOUNTPOINT = "*";
 	private static final Pattern NET_USE_DRIVE_LETTER_PATTERN = Pattern.compile("\\b([A-Z]:)\\s*");
 
+	// absolute paths prevent CreateProcess from picking up an executable of the same name from the working directory or PATH; null if the system directory cannot be determined
+	private static final Path NET_EXE;
+	private static final Path REG_EXE;
+
+	static {
+		Path systemDir = systemDirectory();
+		NET_EXE = systemDir != null ? systemDir.resolve("net.exe") : null;
+		REG_EXE = systemDir != null ? systemDir.resolve("reg.exe") : null;
+	}
+
+	private static Path systemDirectory() {
+		String systemRoot = System.getenv("SystemRoot");
+		if (systemRoot == null) {
+			return null;
+		}
+		try {
+			Path systemDir = Path.of(systemRoot, "System32");
+			return systemDir.isAbsolute() ? systemDir : null; // a relative path would resolve against the working directory
+		} catch (InvalidPathException e) {
+			return null;
+		}
+	}
+
 	@Override
 	public String displayName() {
 		return "WebDAV (Windows Explorer)";
@@ -44,7 +68,7 @@ public class WindowsMounter implements MountService {
 
 	@Override
 	public boolean isSupported() {
-		return true;
+		return NET_EXE != null && Files.isExecutable(NET_EXE); // reg.exe is optional, proxy tuning fails silently without it
 	}
 
 	@Override
@@ -117,7 +141,7 @@ public class WindowsMounter implements MountService {
 						? SYSTEM_CHOSEN_MOUNTPOINT // MOUNT_TO_SYSTEM_CHOSEN_PATH
 						: driveLetter.toString().substring(0, 2); // MOUNT_AS_DRIVE_LETTER
 				String uncPath = "\\\\" + uncHostName + "@" + uri.getPort() + uri.getRawPath().replace('/', '\\');
-				ProcessBuilder mount = new ProcessBuilder("net", "use", mountPoint, uncPath, "/persistent:no");
+				ProcessBuilder mount = new ProcessBuilder(NET_EXE.toString(), "use", mountPoint, uncPath, "/persistent:no");
 				Process mountProcess = mount.start();
 				ProcessUtil.waitFor(mountProcess, 30, TimeUnit.SECONDS);
 				ProcessUtil.assertExitValue(mountProcess, 0);
@@ -195,7 +219,7 @@ public class WindowsMounter implements MountService {
 	@Deprecated
 	private static void tuneProxyConfig(String host, int port) throws IOException, TimeoutException {
 		// get existing value for ProxyOverride key from registry:
-		ProcessBuilder regQuery = new ProcessBuilder("reg", "query", "\"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\"", "/v", "ProxyOverride");
+		ProcessBuilder regQuery = new ProcessBuilder(REG_EXE.toString(), "query", "\"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\"", "/v", "ProxyOverride");
 		Process regQueryProcess = ProcessUtil.startAndWaitFor(regQuery, 5, TimeUnit.SECONDS);
 		@SuppressWarnings("resource") String regQueryResult = regQueryProcess.inputReader(StandardCharsets.UTF_8).lines().collect(Collectors.joining("\n"));
 
@@ -214,7 +238,7 @@ public class WindowsMounter implements MountService {
 
 		// set new value:
 		String adjustedOverrides = String.join(";", overrides);
-		ProcessBuilder regAdd = new ProcessBuilder("reg", "add", "\"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\"", "/v", "ProxyOverride", "/d", "\"" + adjustedOverrides + "\"", "/f");
+		ProcessBuilder regAdd = new ProcessBuilder(REG_EXE.toString(), "add", "\"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\"", "/v", "ProxyOverride", "/d", "\"" + adjustedOverrides + "\"", "/f");
 		LOG.debug("Setting Registry value for ProxyOverride to: {}", adjustedOverrides);
 		Process regAddProcess = ProcessUtil.startAndWaitFor(regAdd, 5, TimeUnit.SECONDS);
 		ProcessUtil.assertExitValue(regAddProcess, 0);
@@ -231,8 +255,8 @@ public class WindowsMounter implements MountService {
 
 		public MountImpl(WebDavServerHandle serverHandle, WebDavServletController servlet, String driveLetter, String uncPath) {
 			super(serverHandle, servlet);
-			this.unmountCommand = new ProcessBuilder("net", "use", driveLetter, "/delete", "/no");
-			this.forcedUnmountCommand = new ProcessBuilder("net", "use", driveLetter, "/delete", "/yes");
+			this.unmountCommand = new ProcessBuilder(NET_EXE.toString(), "use", driveLetter, "/delete", "/no");
+			this.forcedUnmountCommand = new ProcessBuilder(NET_EXE.toString(), "use", driveLetter, "/delete", "/yes");
 			this.mountpoint = Path.of(driveLetter + "\\");
 			this.uncPath = uncPath;
 			this.isUnmounted = new AtomicBoolean(false);
@@ -290,7 +314,7 @@ public class WindowsMounter implements MountService {
 		@SuppressWarnings("resource")
 		private boolean isUnmounted() {
 			try {
-				ProcessBuilder determineMP = new ProcessBuilder("net", "use");
+				ProcessBuilder determineMP = new ProcessBuilder(NET_EXE.toString(), "use");
 				Process determineMPProcess = ProcessUtil.startAndWaitFor(determineMP, 5, TimeUnit.SECONDS);
 				ProcessUtil.assertExitValue(determineMPProcess, 0);
 

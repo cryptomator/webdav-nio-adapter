@@ -8,7 +8,7 @@ module org.cryptomator.frontend.webdav {
 	requires org.cryptomator.frontend.webdav.servlet;
 	requires org.cryptomator.integrations.api;
 	requires org.eclipse.jetty.server;
-	requires org.eclipse.jetty.servlet;
+	requires org.eclipse.jetty.ee10.servlet;
 	requires org.slf4j;
 	requires static org.jetbrains.annotations;
 
